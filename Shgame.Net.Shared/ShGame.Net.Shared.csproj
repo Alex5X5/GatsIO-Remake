@@ -9,7 +9,7 @@
 	</PropertyGroup>
 
 	<ItemGroup>
-		<ProjectReference Include="..\ShGame.Game\ShGame.Game.csproj" />
+		<ProjectReference Include="..\ShGame.Shared\ShGame.Shared.csproj" />
 		<ProjectReference Include="..\ShGame.Types\ShGame.Types.csproj" />
 	</ItemGroup>
 

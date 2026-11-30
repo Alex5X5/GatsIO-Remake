@@ -5,8 +5,6 @@ using ShGame.Net.Shared.Services;
 using ShGame.Types;
 using ShGame.Util;
 
-using System.Collections.Generic;
-using System.Diagnostics;
 using System.Net;
 using System.Threading.Tasks;
 
@@ -29,6 +27,31 @@ public class NetworkService : IDisposable {
 	public void Dispose() {
 		socket.Dispose();
 	}
+
+	//public async Task SynchronizeClockAsync(IClientClockService clockService) {
+	//	logger.Log("synchronizing Clocks");
+	//	await socket.SendPacketAsync(new Packet(PacketType.Time));
+	//	Packet response = await socket.RecievePacketAsync();
+	//	long serverTime = 0;
+	//	long clientSendTime = 0;
+	//	unsafe{
+	//		serverTime = Unsafe.Read<long>(response.Payload);
+	//		serverTime = Unsafe.Read<long>(response.Payload+sizeof(long));
+	//	}
+	//	long t1 = clockService.GetCurrentMilli();
+
+	//	double rtt = t1 - clientSendTime;
+	//	double newOffset = serverTime + rtt / 2 - t1;
+
+	//	// Keep the sample with the lowest RTT: it's the least
+	//	// distorted by queuing/jitter.
+	//	if (rtt < bestRtt) {
+	//		bestRtt = rtt;
+	//		offset = newOffset;
+	//	}
+
+	//	response.Dispose();
+	//}
 
 	public async Task<Map> GetMapAsync() {
 		logger.Log("getting Map");

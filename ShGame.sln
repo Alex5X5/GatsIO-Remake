@@ -11,7 +11,7 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ShGame.Math", "ShGame.Math\
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ShGame.Drawing", "ShGame.Drawing\ShGame.Drawing.csproj", "{933395F7-5371-4572-9876-7CB252E5339A}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ShGame.Game", "ShGame.Game\ShGame.Game.csproj", "{6FCB58BD-66B9-4D4E-BBA4-0B3CC13FCC04}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ShGame.Shared", "ShGame.Shared\ShGame.Shared.csproj", "{6FCB58BD-66B9-4D4E-BBA4-0B3CC13FCC04}"
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ShGame.Util", "ShGame.Util\ShGame.Util.csproj", "{99EE3141-1707-ED54-6BD1-59503CBD11F4}"
 EndProject

@@ -1,7 +1,7 @@
 ﻿namespace ShGame.Client;
 
 using ShGame.Drawing;
-using ShGame.Game;
+using ShGame.Shared.Services;
 using ShGame.Math;
 using ShGame.Net.Client.Services;
 using ShGame.Rendering.Services;
@@ -21,6 +21,7 @@ public class Client : Window {
 		keyLeft = false,
 		keyRight = false;
 
+	private ClientClockService clockService;
 	private RenderService renderService;
 	private ShadowService shadowService;
 	private NetworkService netService;
@@ -38,8 +39,9 @@ public class Client : Window {
 		netService = new NetworkService(config);
 
 		ControlledPlayer=new(new(100, 100, 0), 100, 1);
-		
-		gameService = new GameService();
+
+		clockService = new();
+		gameService = new GameService(clockService);
 		shadowService = new ShadowService(gameService);
 		renderService = new RenderService(gameService, shadowService, ControlledPlayer);
 

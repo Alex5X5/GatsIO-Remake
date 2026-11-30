@@ -1,6 +1,6 @@
 ﻿namespace ShGame.Net.Server;
 
-using ShGame.Game;
+using ShGame.Shared.Services;
 using ShGame.Net.Shared;
 using ShGame.Net.Shared.Services;
 using ShGame.Types;
@@ -14,6 +14,7 @@ public class GameServer : IDisposable {
 
 	private readonly Logger logger = new(new LoggingLevel("GameServer"));
 
+	private readonly ServerClockService clockService;
 	private readonly GameService gameService;
 
 	private readonly ServerSocket socket;
@@ -26,7 +27,8 @@ public class GameServer : IDisposable {
 		var address = IPAddress.Parse(config.Address);
 		var port = config.Port;
 		socket = new(address, port, OnAccept);
-		gameService = new();
+		clockService = new();
+		gameService = new(clockService);
 		gameService.SpreadObstacles();
         gameService.StartAllLoops();
 	}
@@ -59,6 +61,8 @@ public class GameServer : IDisposable {
 
 	internal static bool ShouldAnswer(Packet packet) {
 		var type = packet.Type;
+		if (type == PacketType.Time)
+			return true;
 		if (type == PacketType.Bullets)
 			return true;
 		if (type == PacketType.GetPlayers)
@@ -87,6 +91,10 @@ public class GameServer : IDisposable {
 			logger.Log("not answering ping");
 			return Packet.Empty;
 		}
+	}
+
+	internal unsafe Packet OnTimeRequest(Packet request) {
+		return new Packet(PacketType.Time);
 	}
 
 	internal Packet OnMapRequest() {

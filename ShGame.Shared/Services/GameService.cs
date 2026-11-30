@@ -1,4 +1,4 @@
-﻿namespace ShGame.Game;
+﻿namespace ShGame.Shared.Services;
 
 //using ShGame.Game.GameObjects;
 using ShGame.Math;
@@ -11,6 +11,7 @@ using System;
 using System.Diagnostics;
 using System.Threading;
 using System.Threading.Tasks;
+using ShGame.Shared.Interfaces;
 
 public class GameService {
 
@@ -24,13 +25,15 @@ public class GameService {
 	public ReaderWriterLockSlim BulletsAccessLock;	
 
 	private readonly Logger logger;
+	private readonly IClockService clockService;
 
 	public Player[] Players;
 	public Bullet[] Bullets;
 
 	public Map Map = new();
 
-	public GameService() {
+	public GameService(IClockService clockService) {
+		this.clockService = clockService;
 		logger = new(new LoggingLevel("Game"));
 		Players = new Player[Constants.PLAYER_COUNT];
 		for (int i = 0; i<Constants.PLAYER_COUNT; i++)

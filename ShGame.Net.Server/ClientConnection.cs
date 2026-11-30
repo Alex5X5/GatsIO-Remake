@@ -30,6 +30,7 @@ internal class ClientConnection : IDisposable {
 				request = await socket.RecievePacketAsync();
 				bool shouldAnswer = GameServer.ShouldAnswer(request);
 				Packet response = request.Type switch {
+					PacketType.Time => server.OnTimeRequest(request),
 					PacketType.Bullets => server.OnGetBulletsRequest(),
 					PacketType.UpdatePlayer => server.OnUpdatePlayerRequest(request),
 					PacketType.GetPlayers => server.OnGetPlayersRequest(request),

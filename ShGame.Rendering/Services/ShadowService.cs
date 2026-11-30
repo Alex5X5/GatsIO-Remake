@@ -1,8 +1,8 @@
-﻿using ShGame.Game;
+﻿namespace ShGame.Rendering.Services;
+
+using ShGame.Shared.Services;
 using ShGame.Types;
 using ShGame.Util;
-
-namespace ShGame.Rendering.Services;
 
 public class ShadowService {
 

@@ -1,7 +1,7 @@
 ﻿namespace ShGame.Rendering.Services;
 
 using ShGame.Drawing;
-using ShGame.Game;
+using ShGame.Shared.Services;
 using ShGame.Math;
 using ShGame.Types;
 using ShGame.Util;
