@@ -8,7 +8,11 @@ public class ServerClockService : IClockService {
 
 	private readonly Stopwatch serverClock = Stopwatch.StartNew();
 
-	public double GetCurrentMilli() {
+	public double GetLocalTime() {
 		return serverClock.Elapsed.TotalMilliseconds;
+	}
+
+	public double GetServerTime() {
+		return GetLocalTime();
 	}
 }

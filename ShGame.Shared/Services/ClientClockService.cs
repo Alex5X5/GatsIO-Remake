@@ -14,7 +14,11 @@ public class ClientClockService : IClientClockService {
 		offset = millis;
 	}
 
-	public double GetCurrentMilli() {
-		return localClock.Elapsed.TotalMilliseconds + offset;
+	public double GetLocalTime() {
+		return localClock.Elapsed.TotalMilliseconds;
+	}
+
+	public double GetServerTime() {
+		return GetLocalTime() + offset;
 	}
 }

@@ -36,11 +36,11 @@ public class Client : Window {
 
 		logger=new Logger(new LoggingLevel("Client"));
 
-		netService = new NetworkService(config);
+		clockService = new();
+		netService = new NetworkService(clockService, config);
 
 		ControlledPlayer=new(new(100, 100, 0), 100, 1);
 
-		clockService = new();
 		gameService = new GameService(clockService);
 		shadowService = new ShadowService(gameService);
 		renderService = new RenderService(gameService, shadowService, ControlledPlayer);
@@ -76,6 +76,8 @@ public class Client : Window {
 					gameService.Map = await netService.GetMapAsync();
 					ControlledPlayer = await netService.RegisterToServerAsync();
 					gameService.Players = await netService.GetPlayersAsync();
+					double offset = await netService.GetTimeOffsetToServer();
+					clockService.SetOffset(offset);
 					shadowService = new ShadowService(gameService);
 					renderService = new(gameService, shadowService, ControlledPlayer);
 				} else {
@@ -87,7 +89,10 @@ public class Client : Window {
 					renderService = new(gameService, shadowService, ControlledPlayer);
 				}
 				var sw = new Stopwatch();
+				long run = 0;
 				while (!stop && NetHandlerConnected()) {
+					run++;
+					
 					sw.Start();
 					await netService.UpdatePlayerAsync(gameService.GetPlayerById(ControlledPlayer.PlayerUUID));
 					gameService.Players = await netService.GetPlayersAsync();
@@ -95,6 +100,14 @@ public class Client : Window {
 					sw.Stop();
 					gameService.MergeBulletSnapshot(bullets, sw.ElapsedTicks / 2.0);
 					sw.Reset();
+
+					if(run%100==0) {
+						double offset = await netService.GetTimeOffsetToServer();
+						clockService.SetOffset(offset);
+						Console.WriteLine($"offset to server time is {offset} millis");
+						Console.WriteLine($"server time is {clockService.GetServerTime()}");
+					}
+					
 					await Task.Delay(50);
 				}
 			}

@@ -109,9 +109,9 @@ public static class SerializerService {
 		byte* ptr = PtrWithOffset(buffer, offset);
 		Unsafe.Write(ptr, bullet.Lifetime);
 		ptr += 2;
-		Unsafe.Write(ptr, bullet.Pos.X);
+		Unsafe.Write(ptr, bullet.SpawnPos.X);
 		ptr += 8;
-		Unsafe.Write(ptr, bullet.Pos.Y);
+		Unsafe.Write(ptr, bullet.SpawnPos.Y);
 		ptr += 8;
 		Unsafe.Write(ptr, bullet.Dir.X);
 		ptr += 8;
@@ -120,6 +120,8 @@ public static class SerializerService {
 		Unsafe.Write(ptr, bullet.Speed);
 		ptr += 2;
 		Unsafe.Write(ptr, bullet.OwnerHandle);
+		ptr += 2;
+		Unsafe.Write(ptr, bullet.SpawnTime);
 	}
 
 	/// <summary>
@@ -139,9 +141,21 @@ public static class SerializerService {
 		double speed = Unsafe.Read<short>(ptr);
 		ptr += 2;
 		short owner = Unsafe.Read<short>(ptr);
+		ptr += 2;
+		double spawnTime = Unsafe.Read<double>(ptr);
 		var pos = new Vector3d(px, py, 0.0);
 		var dir = new Vector3d(dx, dy, 0.0);
-		return new Bullet(pos, dir, lifetime, 5, 10);
+		return new Bullet(Vector3d.Zero, dir, pos, spawnTime, lifetime, 5, 10);
 	}
 
+	public static unsafe void SerializeTime(byte* buffer, double time, int offset = 0) {
+		byte* ptr = PtrWithOffset(buffer, offset);
+		Unsafe.Write(ptr, time);
+	}
+
+
+	public static unsafe double DeserializeTime(byte* buffer, int offset = 0) {
+		byte* ptr = PtrWithOffset(buffer, offset);
+		return Unsafe.Read<double>(ptr);
+	}
 }

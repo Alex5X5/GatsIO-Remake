@@ -13,7 +13,7 @@ public static class Constants {
 	public static readonly Line BORDER_RIGHT = new Line(new Vector3d(Constants.MAP_GRID_WIDTH, 0, 0), new Vector3d(Constants.MAP_GRID_WIDTH, Constants.MAP_GRID_HEIGHT, 0));
 
 	public const int PLAYER_COUNT = 10;
-	public const int BULLET_COUNT = 50;
+	public const int BULLET_COUNT = 40;
 
 	public const double MAX_BULLET_POS_ERROR = 10.0;
 

@@ -4,6 +4,7 @@
 using ShGame.Math;
 using ShGame.Util;
 using ShGame.Types;
+using ShGame.Shared.Interfaces;
 
 using SimpleLogging.logging;
 
@@ -11,7 +12,6 @@ using System;
 using System.Diagnostics;
 using System.Threading;
 using System.Threading.Tasks;
-using ShGame.Shared.Interfaces;
 
 public class GameService {
 
@@ -105,7 +105,11 @@ public class GameService {
 				p.Move();
 		}
 
-		ForEachPlayer(MovePlayer);
+		try {
+			ForEachPlayer(MovePlayer);
+		} catch (Exception e) {
+			Console.WriteLine("An error occured while running moving players");
+		}
 	}
 
 	public void PlayerShootLoop() {
@@ -119,7 +123,11 @@ public class GameService {
 				p.Weapon.CooldownTicksDone--;
 		}
 
-		ForEachPlayer(PlayerShoot);
+		try {
+			ForEachPlayer(PlayerShoot);
+		} catch (Exception e) {
+			Console.WriteLine("An error occured while running player shoot loop");
+		}
 	}
 
 	public void BulletMoveLoop() {
@@ -127,7 +135,24 @@ public class GameService {
 		void MoveBullet(ref Bullet b) {
 			if (b.Lifetime == -1)
 				return;
-			b.Move();
+			
+			double age = clockService.GetServerTime() - b.SpawnTime;
+
+
+			if (age < 0)
+				age = 0;
+
+			if (age > b.Lifetime) {
+				DeallocBullet(ref b);
+				return;
+			}
+
+			b.Pos = b.SpawnPos.Add(b.Dir.Scl(b.Speed * age * 0.05));
+
+			Console.WriteLine($"age of bullet is {age}");
+			Console.WriteLine($"speed of bullet is {b.Speed}");
+			Console.WriteLine($"pos of bullet is {b.Pos}");
+			Console.WriteLine("");
 
 			if (b.CheckPlayerCollision(Players, out Player target)) {
 				HitPlayer(ref GetPlayerById(target.PlayerUUID));
@@ -144,7 +169,11 @@ public class GameService {
 				DeallocBullet(ref b);
 		}
 
-		ForEachBullet(MoveBullet);
+		try {
+			ForEachBullet(MoveBullet);
+		} catch (Exception e) {
+			Console.WriteLine("An error occured while running bullet move loop");
+		}
 
 		Volatile.Write(ref lastBulletTick, Stopwatch.GetTimestamp());
 	}
@@ -170,19 +199,9 @@ public class GameService {
 
 	public void MergeBulletSnapshot(Bullet[] snapshot, double latencyTicks) {
 		for(int i=0; i<Constants.BULLET_COUNT; i++) {
-			var b = snapshot[i];
-			if (b.Lifetime == -1) {
-				if (Bullets[i].Lifetime != -1)
-					DeallocBullet(ref Bullets[i]);
-				continue;
-			}
-
-			var predicted = b.Pos.Add(b.Dir.Scl(b.Speed * latencyTicks));
-			var error = predicted.Cpy().Sub(Bullets[i].Pos);
-			if (error.Len() > Constants.MAX_BULLET_POS_ERROR)
-				Bullets[i].Pos = predicted;
-			else
-				Bullets[i].Pos.Add(error.Scl(0.2));
+			Bullets[i].SpawnPos = snapshot[i].SpawnPos;
+			Bullets[i].SpawnTime = snapshot[i].SpawnTime;
+			Bullets[i].Lifetime = snapshot[i].Lifetime;
 		}
 	}
 
@@ -243,10 +262,12 @@ public class GameService {
 		logger.Log("alloc bullet");
 		for (int i = 0; i<Constants.BULLET_COUNT; i++) {
 			if (Bullets[i].Lifetime==-1) {
-				Bullets[i].Lifetime = 100;
-				Bullets[i].Pos = new(p.Pos.Add(p.LookDir.Scl(Player.RADIUS)));
-				Bullets[i].Dir = new(p.LookDir);
-				Bullets[i].Speed = p.InitialBulletSpeed;
+				Bullets[i].Lifetime = p.Weapon.BulletLifetime;
+				Bullets[i].SpawnTime = clockService.GetServerTime();
+				Bullets[i].SpawnPos = new(p.Pos.Add(p.LookDir.Scl(Player.RADIUS)));
+				Bullets[i].Pos = Bullets[i].SpawnPos;
+				Bullets[i].Dir = p.LookDir;
+				Bullets[i].Speed = p.Weapon.BulletSpeed;
 				Bullets[i].OwnerHandle = p.PlayerUUID;
 				return;
 			}

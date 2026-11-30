@@ -9,6 +9,7 @@ using ShGame.Util;
 using System.Threading.Tasks;
 using System.Net;
 using System.Runtime.CompilerServices;
+using System.Runtime.InteropServices;
 
 public class GameServer : IDisposable {
 
@@ -93,29 +94,35 @@ public class GameServer : IDisposable {
 		}
 	}
 
-	internal unsafe Packet OnTimeRequest(Packet request) {
-		return new Packet(PacketType.Time);
+	internal Packet OnTimeRequest(Packet request) {
+		//logger.Log("processing time sync request");
+		Packet response = new(PacketType.Time);
+		unsafe {
+			NativeMemory.Copy(request.Payload, response.Payload, sizeof(double));
+			double time = clockService.GetLocalTime();
+			Unsafe.Write(response.Payload + sizeof(double), time);
+		}
+		return response;
 	}
 
 	internal Packet OnMapRequest() {
-		logger.Log("processing map request");
+		//logger.Log("processing map request");
 		Packet response = new(PacketType.Map);
 		unsafe {
 			byte* ptr = response.Payload;
 			for (int i = 0; i<Constants.OBSTACLE_COUNT; i++) {
 				int offset = i*Obstacle.SizeInBytesForNetwork;
 				SerializerService.SerializeObstacle(gameService.Map.Obstacles[i], ptr, offset);
-				ptr += Obstacle.SizeInBytesForNetwork;
 			}
 		}
 		return response;
 	}
 
 	internal unsafe Packet OnUpdatePlayerRequest(Packet request) {
-		//logger.Log("processing update player request", new MessageParameter("player", player));
 		Player updated = new();
 		var player = gameService.GetPlayerById(SerializerService.DeserializePlayerId(request.Payload));
 		SerializerService.DeserializePlayer(request.Payload, updated);
+		//logger.Log("processing update player request", new MessageParameter("player", updated));
 		player.MoveDir = updated.MoveDir;
 		player.LookDir = updated.LookDir;
 		player.IsShooting = updated.IsShooting;
@@ -123,7 +130,7 @@ public class GameServer : IDisposable {
 	}
 
 	internal unsafe Packet OnRegisterPlayerRequest(Packet packet) {
-		logger.Log("processing player register request");
+		//logger.Log("processing player register request");
 		PlayerIdCounter++;
 		Player temp = new(new(100,100,0), 100, PlayerIdCounter);
 		for (int i = 0; i<Constants.PLAYER_COUNT; i++) {
@@ -149,7 +156,7 @@ public class GameServer : IDisposable {
 	}
 
 	internal unsafe Packet OnGetBulletsRequest() {
-		logger.Log("processing get bullets request");
+		//logger.Log("processing get bullets request");
 		Packet response = new Packet(PacketType.Bullets);
 		for (int i = 0; i<Constants.BULLET_COUNT; i++) {
 			SerializerService.SerializeBullet(response.Payload, gameService.Bullets[i], i*Bullet.SizeInBytesForNetwork);
