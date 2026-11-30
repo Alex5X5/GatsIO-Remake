@@ -1,23 +1,20 @@
 ﻿namespace ShGame.Shared.Services;
 
-using ShGame.Shared.Interfaces;
-
-using System;
 using System.Diagnostics;
+
+using ShGame.Shared.Interfaces;
 
 public class ClientClockService : IClientClockService {
 
-	Stopwatch localClock = Stopwatch.StartNew();
-	double LocalTime => localClock.Elapsed.TotalSeconds;
-	double offset;                       // serverTime - localTime
-	double bestRtt = double.MaxValue;
+	private readonly Stopwatch localClock = Stopwatch.StartNew();
+	double offset = 0;
 
 
-	public void SetRequestTransferMilli(long millis) {
-		     
+	public void SetOffset(double millis) {
+		offset = millis;
 	}
 
-	public long GetCurrentMilli() {
-		return (long)localClock.Elapsed.TotalMilliseconds;
+	public double GetCurrentMilli() {
+		return localClock.Elapsed.TotalMilliseconds + offset;
 	}
 }

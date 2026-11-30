@@ -2,6 +2,6 @@
 
 public interface IClockService {
 
-	public long GetCurrentMilli();
+	public double GetCurrentMilli();
 
 }

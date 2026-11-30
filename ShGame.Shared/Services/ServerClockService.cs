@@ -1,13 +1,14 @@
 ﻿namespace ShGame.Shared.Services;
 
-using System;
+using System.Diagnostics;
 
 using ShGame.Shared.Interfaces;
 
 public class ServerClockService : IClockService {
 
-	public long GetCurrentMilli() {
-		throw new NotImplementedException();
-	}
+	private readonly Stopwatch serverClock = Stopwatch.StartNew();
 
+	public double GetCurrentMilli() {
+		return serverClock.Elapsed.TotalMilliseconds;
+	}
 }

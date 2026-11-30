@@ -2,6 +2,6 @@
 
 public interface IClientClockService : IClockService {
 
+	public void SetOffset(double millis);
 
-	public void SetRequestTransferMilli(long millis);
 }
