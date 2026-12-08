@@ -4,7 +4,7 @@ namespace ShGame.Types.Weapons;
 
 public class MachineGun : Weapon {
 
-	public MachineGun() : base(WeaponIdentifier.MachineGun, 18) {
+	public MachineGun() : base(WeaponIdentifier.MachineGun, 18, 1000) {
 		
 	}
 

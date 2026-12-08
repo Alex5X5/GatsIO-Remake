@@ -2,6 +2,7 @@
 
 using ShGame.Net.Shared;
 using ShGame.Net.Shared.Services;
+using ShGame.Shared.Interfaces;
 using ShGame.Types;
 using ShGame.Util;
 
@@ -10,6 +11,7 @@ using System.Threading.Tasks;
 
 public class NetworkService : IDisposable {
 
+	private readonly IClockService clockService;
 	private readonly Logger logger = new(new LoggingLevel("NetHandler"));
 
 	private bool stop = false;
@@ -18,7 +20,8 @@ public class NetworkService : IDisposable {
 
 	public bool Connected => socket.Connected;
 
-	public NetworkService(Configuration config) {
+	public NetworkService(IClockService clockService, Configuration config) {
+		this.clockService = clockService;
 		var address = IPAddress.Parse(config.Address);
 		var port = config.Port;
 		socket = new(address, port);
@@ -27,31 +30,6 @@ public class NetworkService : IDisposable {
 	public void Dispose() {
 		socket.Dispose();
 	}
-
-	//public async Task SynchronizeClockAsync(IClientClockService clockService) {
-	//	logger.Log("synchronizing Clocks");
-	//	await socket.SendPacketAsync(new Packet(PacketType.Time));
-	//	Packet response = await socket.RecievePacketAsync();
-	//	long serverTime = 0;
-	//	long clientSendTime = 0;
-	//	unsafe{
-	//		serverTime = Unsafe.Read<long>(response.Payload);
-	//		serverTime = Unsafe.Read<long>(response.Payload+sizeof(long));
-	//	}
-	//	long t1 = clockService.GetCurrentMilli();
-
-	//	double rtt = t1 - clientSendTime;
-	//	double newOffset = serverTime + rtt / 2 - t1;
-
-	//	// Keep the sample with the lowest RTT: it's the least
-	//	// distorted by queuing/jitter.
-	//	if (rtt < bestRtt) {
-	//		bestRtt = rtt;
-	//		offset = newOffset;
-	//	}
-
-	//	response.Dispose();
-	//}
 
 	public async Task<Map> GetMapAsync() {
 		logger.Log("getting Map");
@@ -68,8 +46,31 @@ public class NetworkService : IDisposable {
 		return map;
 	}
 
+	public async Task<double> GetTimeOffsetToServer() {
+		Packet request = new Packet(PacketType.Time);
+		unsafe {
+			SerializerService.SerializeTime(request.Payload, clockService.GetLocalTime());
+		}
+		await socket.SendPacketAsync(request);
+		Packet response = await socket.RecievePacketAsync();
+
+		double sentTime;
+		double serverTime;
+
+		unsafe {
+			sentTime = SerializerService.DeserializeTime(response.Payload);
+			serverTime = SerializerService.DeserializeTime(response.Payload, sizeof(double));
+		}
+
+		response.Dispose();
+
+		double localTime = clockService.GetLocalTime();
+		double rtt = localTime - sentTime;
+		return serverTime + rtt / 2 - localTime;
+	}
+
 	public async Task<Bullet[]> GetBulletsAsync() {
-		logger.Log("getting bullets");
+		//logger.Log("getting bullets");
 		await socket.SendPacketAsync(new Packet(PacketType.Bullets));
 		Packet response = await socket.RecievePacketAsync();
 		Bullet[] bullets = new Bullet[Constants.BULLET_COUNT];

@@ -2,6 +2,8 @@
 
 public interface IClockService {
 
-	public double GetCurrentMilli();
+	public double GetLocalTime();
+
+	public double GetServerTime();
 
 }

@@ -4,7 +4,7 @@ namespace ShGame.Types.Weapons;
 
 public class Pistol : Weapon {
 	
-	public Pistol() : base(WeaponIdentifier.Pistol, 100) {
+	public Pistol() : base(WeaponIdentifier.Pistol, 100, 2000) {
 		
 	}
 
