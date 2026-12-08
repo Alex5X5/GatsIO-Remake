@@ -18,11 +18,13 @@ internal struct TriangleShape {
 		p3 = new ColoredPointF(new PointF(triangle.P3), color_);
 	}
 
-	internal TriangleShape(PointF p1, PointF p2, PointF p3, Color color) {
-		var color_ = new ColorF(color);
-		this.p1 = new ColoredPointF(p1, color_);
-		this.p2 = new ColoredPointF(p2, color_);
-		this.p3 = new ColoredPointF(p3, color_);
+	internal TriangleShape(PointF p1, PointF p2, PointF p3, Color color) : this(p1, p2, p3, color, color, color) {
+	}
+
+	internal TriangleShape(PointF p1, PointF p2, PointF p3, Color c1, Color c2, Color c3) {
+		this.p1 = new ColoredPointF(p1, new ColorF(c1));
+		this.p2 = new ColoredPointF(p2, new ColorF(c2));
+		this.p3 = new ColoredPointF(p3, new ColorF(c3));
 	}
 
 	internal TriangleShape(ColoredPointF p1, ColoredPointF p2, ColoredPointF p3) {

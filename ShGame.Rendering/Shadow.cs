@@ -8,7 +8,8 @@ using ShGame.Util;
 
 public class Shadow {
 
-	public Quad Shape;
+	public Triangle FeatherTriangle1, FeatherTriangle2;
+	public Quad CoreQuad;
 
 	private Obstacle attatch;
 
@@ -17,25 +18,25 @@ public class Shadow {
 	}
 
 	private int RelativeX(Vector3d v) {
-		if (v.X<attatch.Pos.X)
+		if (v.X<=attatch.Pos.X)
 			return 1;
-		else if (v.X>attatch.Pos.X+attatch.WIDTH)
+		else if (v.X>=attatch.Pos.X+attatch.WIDTH)
 			return 3;
 		else
 			return 2;
 	}
 
 	private int RelativeY(Vector3d v) {
-		if (v.Y<attatch.Pos.Y)
+		if (v.Y<=attatch.Pos.Y)
 			return 1;
-		else if (v.Y>attatch.Pos.Y+attatch.HEIGHT)
+		else if (v.Y>=attatch.Pos.Y+attatch.HEIGHT)
 			return 3;
 		else
 			return 2;
 	}
 
 	public void Update(Player controlled) {
-		GetShadowOrigins(controlled, out Vector3d ShadowPoint1, out Vector3d ShadowPoint2, out Dir dir);
+		GetShadowOrigins(controlled, out Vector3d ShadowOrigin1, out Vector3d ShadowOrigin2, out Dir dir);
 		Vector3d pointOfView = new(controlled.Pos);
 		Line facingBoder = dir switch {
 			Dir.T => Constants.BORDER_BOTTOM,
@@ -44,9 +45,13 @@ public class Shadow {
 			Dir.R => Constants.BORDER_LEFT,
 			_ => throw new InvalidOperationException($"Can not resolve border to look at for direction {dir}.")
 		};
-		Vector3d ShadowPoint3 = new Line(pointOfView, ShadowPoint1).Intercept(facingBoder);
-		Vector3d ShadowPoint4 = new Line(pointOfView, ShadowPoint2).Intercept(facingBoder);
-		Shape = new(ShadowPoint1, ShadowPoint2, ShadowPoint3, ShadowPoint4);
+		Vector3d ShadowTarget1 = new Line(pointOfView, ShadowOrigin1).Intercept(facingBoder);
+		Vector3d ShadowTarget4 = new Line(pointOfView, ShadowOrigin2).Intercept(facingBoder);
+		//Vector3d ShadowTarget2 = GetFeatherOrigin(pointOfView, ShadowOrigin1, ShadowOrigin1.Sub(ShadowOrigin2), facingBoder);
+		//Vector3d ShadowTarget3 = GetFeatherOrigin(pointOfView, ShadowOrigin2, ShadowOrigin1.Sub(ShadowOrigin2), facingBoder);
+		//FeatherTriangle1 = new Triangle(ShadowOrigin1, ShadowTarget1, ShadowTarget2);
+		//FeatherTriangle2 = new Triangle(ShadowOrigin2, ShadowTarget4, ShadowTarget3);
+		CoreQuad = new(ShadowOrigin1, ShadowOrigin2, ShadowTarget1, ShadowTarget4);
 	}
 
 	public void GetShadowOrigins(Player controlled, out Vector3d point1, out Vector3d point2, out Dir dir) {
@@ -85,5 +90,15 @@ public class Shadow {
 			point2 = rect.BottomLeft;
 			dir = Dir.B;
 		}
+	}
+
+	private static Vector3d GetFeatherOrigin(Vector3d pow, Vector3d origin, Vector3d inward, Line border) {
+		Vector3d d = origin.Sub(pow);
+		Vector3d perp = new Vector3d(-d.Y, d.X, 0.0);
+		if (perp.Dot(inward) < 0)
+			perp = perp.Scl(-1.0);
+
+		Vector3d rotated = origin.Add(perp.Nor().Scl(-10.0));
+		return new Line(pow, rotated).Intercept(border);
 	}
 }

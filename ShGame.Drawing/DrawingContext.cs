@@ -36,6 +36,8 @@ public class DrawingContext : IDisposable {
 		
 		vaoHandle = Gl.GenVertexArray();
 		vboHandle = Gl.GenBuffer();
+		Gl.Enable(EnableCap.Blend);
+		Gl.BlendFunc(BlendingFactor.SrcAlpha, BlendingFactor.OneMinusSrcAlpha);
 		Gl?.BindVertexArray(vaoHandle);
 		Gl?.BindBuffer(BufferTargetARB.ArrayBuffer, vboHandle);
 		unsafe {
@@ -165,7 +167,14 @@ public class DrawingContext : IDisposable {
 	}
 
 	public void DrawTriangle(Triangle triangle, Color color) {
-		TriangleShape shape = new TriangleShape(triangle, color);
+		DrawTriangle(new TriangleShape(triangle, color));
+	}
+
+	public void DrawTriangle(Vector3d p1, Vector3d p2, Vector3d p3, Color c1, Color c2, Color c3) {
+		DrawTriangle(new TriangleShape(new PointF(p1), new PointF(p2), new PointF(p3), c1, c2, c3));
+	}
+
+	private void DrawTriangle(TriangleShape shape) {
 		SwitchTexture(0);
 		unsafe {
 			buffer.Buffer(&shape, 1);
