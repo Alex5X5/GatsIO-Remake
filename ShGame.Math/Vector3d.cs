@@ -60,6 +60,10 @@ public struct Vector3d {
 	public Vector3d Add(double value) =>
 		Add(value, value, value);
 
+	public double Ang(Vector3d other) {
+		return System.Math.Acos(Dot(other)/Len()/other.Len());
+	}
+
 	public Vector3d Crs(Vector3d vector) {
 		return new Vector3d(Y * vector.Z - Z * vector.Y, Z * vector.X - X * vector.Z, X * vector.Y - Y * vector.X);
 	}

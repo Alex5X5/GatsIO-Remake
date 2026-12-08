@@ -127,7 +127,24 @@ public class GameService {
 		void MoveBullet(ref Bullet b) {
 			if (b.Lifetime == -1)
 				return;
-			b.Move();
+			
+			double age = clockService.GetServerTime() - b.SpawnTime;
+
+			if (age < 0)
+				age = 0;
+
+			if (age > b.Lifetime) {
+				DeallocBullet(ref b);
+				return;
+			}
+
+			b.Pos = b.SpawnPos.Add(b.Dir.Scl(b.Speed * age * 0.05));
+
+
+			Console.WriteLine($"age of bullet is {age}");
+			Console.WriteLine($"speed of bullet is {b.Speed}");
+			Console.WriteLine($"pos of bullet is {b.Pos}");
+			Console.WriteLine("");
 
 			if (b.CheckPlayerCollision(Players, out Player target)) {
 				HitPlayer(ref GetPlayerById(target.PlayerUUID));

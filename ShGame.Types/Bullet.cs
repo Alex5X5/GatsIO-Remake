@@ -9,7 +9,7 @@ public struct Bullet {
 	public Vector3d Pos;
 	public Vector3d Dir;
 
-	private byte WIDTH, LENGHT;
+	public readonly double WIDTH, LENGHT;
 
 	public short Speed;
 	public short Lifetime;
@@ -18,11 +18,13 @@ public struct Bullet {
 
 	public Bullet() : this(null, null, -1, 0, 0) { }
 
-	public Bullet(Vector3d? _pos, Vector3d? _dir, short lifetime, int _width, int _length) {
-		Pos = _pos??new Vector3d(10, 10, 0);
-		Dir = _dir??new Vector3d(0, 1, 0);
-		WIDTH = (byte)(_width>0 ? _width : 5);
-		LENGHT = (byte)(_length>0 ? _length : 5);
+	public Bullet(Vector3d pos, Vector3d dir, Vector3d spawn, double spawnTime, short lifetime, int _width, int _length) {
+		Pos = pos;
+		Dir = dir;
+		SpawnPos = spawn;
+		SpawnTime = spawnTime;
+		WIDTH = (_width>0 ? _width : 5);
+		LENGHT = (_length>0 ? _length : 5);
 		Lifetime = lifetime;
 	}
 
