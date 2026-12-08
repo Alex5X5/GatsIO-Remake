@@ -148,12 +148,6 @@ public class GameService {
 
 			b.Pos = b.SpawnPos.Add(b.Dir.Scl(b.Speed * age * 0.05));
 
-
-			Console.WriteLine($"age of bullet is {age}");
-			Console.WriteLine($"speed of bullet is {b.Speed}");
-			Console.WriteLine($"pos of bullet is {b.Pos}");
-			Console.WriteLine("");
-
 			if (b.CheckPlayerCollision(Players, out Player target)) {
 				HitPlayer(ref GetPlayerById(target.PlayerUUID));
 				DeallocBullet(ref b);
